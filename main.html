@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生就业统计表</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { padding: 20px; font-family: Arial, sans-serif; }
+        .title { font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        .input-content { margin-bottom: 15px; }
+        input, select { padding: 8px 10px; margin-right: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { padding: 8px 20px; background: #409EFF; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #3089E6; }
+        .count { margin-top: 20px; }
+        .count-header { margin-bottom: 10px; font-size: 16px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        th { background: #f5f7fa; font-weight: bold; }
+
+
+    </style>
+</head>
+<body>
+    <div class="title">学生就业统计表</div>
+
+    <!-- 输入区 -->
+    <div class="input">
+        <div class="input-content">
+            <input type="text" id="name" placeholder="姓名" required>
+            <input type="number" id="age" placeholder="年龄" required>
+            <input type="number" id="salary" placeholder="薪资（元）" required>
+            <select id="gender">
+                <option value="男">男</option>
+                <option value="女">女</option>
+            </select>
+            <select id="address">
+                <option value="北京">北京</option>
+                <option value="上海">上海</option>
+                <option value="广州">广州</option>
+                <option value="深圳">深圳</option>
+                <option value="其他">其他</option>
+            </select>
+        </div>
+        <button onclick="addData()">添加</button>
+    </div>
+
+    <!-- 统计与表格区 -->
+    <div class="count">
+        <div class="count-header">共有 <span id="total-count">0</span> 条数据</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>年龄</th>
+                    <th>薪资（元）</th>
+                    <th>性别</th>
+                    <th>就业城市</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- JS动态添加数据行 -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let con = [];
+        try {
+            con = JSON.parse(localStorage.getItem('tableBody')) || [];
+        } catch (error) {
+            console.error('解析本地存储数据错误:', error);
+        }
+        localStorage.setItem('tableBody', JSON.stringify(con));
+        
+        const render = () => {
+            const tableBody = document.getElementById('table-body');
+            tableBody.innerHTML = '';
+            con.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.age}</td>
+                    <td>${item.salary}</td>
+                    <td>${item.gender}</td>
+                    <td>${item.address}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        const addData = () => {
+            const name = document.getElementById('name').value;
+            const age = document.getElementById('age').value;
+            const salary = document.getElementById('salary').value;
+            const gender = document.getElementById('gender').value;
+            const address = document.getElementById('address').value;
+            con.push({ name, age, salary, gender, address });
+            localStorage.setItem('tableBody', JSON.stringify(con));
+            render();
+        }
+        render();
+    </script>
+</body>
+</html>
